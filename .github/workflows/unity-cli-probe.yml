@@ -4,29 +4,20 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Install Unity CLI
         run: |
           curl -fsSL https://unity.com/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Help texts
+      - name: Sign in waiting for the human
         run: |
-          unity --version
-          echo "== auth --help =="
-          unity auth --help
-          echo "== auth login --help =="
-          unity auth login --help
-          echo "== license --help =="
-          unity license --help
-      - name: Interactive login attempt
-        run: |
-          timeout 480 unity auth login 2>&1 | tee /tmp/auth.log
-          echo "login done"
+          timeout 2400 unity auth login 2>&1 | tee /tmp/auth.log || true
           unity auth status || true
-      - name: License activate attempt
+      - name: Activate personal license
         run: |
           unity license status || true
-          unity license activate --personal 2>&1 | tail -30 || true
+          unity license activate --personal 2>&1 | tail -40 || true
           unity license status || true
+          ls -l "$HOME/.local/share/unity3d/Unity" 2>/dev/null || true
