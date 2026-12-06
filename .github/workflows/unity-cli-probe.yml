@@ -1,0 +1,32 @@
+name: unity-cli-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Unity CLI
+        run: |
+          curl -fsSL https://unity.com/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Help texts
+        run: |
+          unity --version
+          echo "== auth --help =="
+          unity auth --help
+          echo "== auth login --help =="
+          unity auth login --help
+          echo "== license --help =="
+          unity license --help
+      - name: Interactive login attempt
+        run: |
+          timeout 480 unity auth login 2>&1 | tee /tmp/auth.log
+          echo "login done"
+          unity auth status || true
+      - name: License activate attempt
+        run: |
+          unity license status || true
+          unity license activate --personal 2>&1 | tail -30 || true
+          unity license status || true
