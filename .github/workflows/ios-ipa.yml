@@ -1,4 +1,5 @@
 
+
 name: iOS unsigned IPA
 
 # Builds CardboardXR for iPhone on a GitHub-hosted macOS machine and uploads
@@ -19,7 +20,7 @@ on:
     tags: ["v*"]
 
 concurrency:
-  group: ios-ipa-@@GH@@{{ github.ref }}
+  group: ios-ipa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -30,7 +31,7 @@ jobs:
     env:
       UNITY_VERSION: "6000.6.0f1"
       UNITY_CHANGESET: "f7f8ed4d1e24"
-      BUNDLE_ID: "@@GH@@{{ github.event.inputs.bundle_id || 'com.jdjjssjjs.cardboardxr' }}"
+      BUNDLE_ID: "${{ github.event.inputs.bundle_id || 'com.jdjjssjjs.cardboardxr' }}"
 
     steps:
       - uses: actions/checkout@v4
@@ -129,7 +130,7 @@ jobs:
 
       - name: Unity export (Xcode project)
         env:
-          CARDBOARDXR_BUNDLE_ID: @@GH@@{{ env.BUNDLE_ID }}
+          CARDBOARDXR_BUNDLE_ID: ${{ env.BUNDLE_ID }}
         run: |
           set +e
           "${UNITY_BIN:?}" -batchmode -quit -nographics \
